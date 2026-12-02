@@ -5,45 +5,78 @@
 <style>
   * { box-sizing:border-box; margin:0; padding:0; }
   body { background:#000; color:#fff; font-family:-apple-system,sans-serif; height:100vh; display:flex; flex-direction:column; justify-content:space-between; overflow:hidden; }
-  .top { display:flex; justify-content:space-between; padding:14px 18px; font-size:13px; background:rgba(0,0,0,0.6); z-index:2; }
+  .top { display:flex; justify-content:space-between; padding:12px 16px; font-size:12px; background:rgba(0,0,0,0.7); z-index:2; }
   .view { position:relative; flex:1; display:flex; align-items:center; justify-content:center; background:#111; overflow:hidden; }
-  #avi { width:100%; height:100%; object-fit:cover; }
-  .grid { position:absolute; inset:0; display:grid; grid-template-columns:1fr 1fr 1fr; grid-template-rows:1fr 1fr 1fr; pointer-events:none; }
-  .grid div { border:1px solid rgba(255,255,255,0.18); }
-  .focus { position:absolute; width:90px; height:90px; border:2px solid #ffd60a; pointer-events:none; }
-  .flash { position:absolute; inset:0; background:#fff; opacity:0; transition:opacity 0.15s; pointer-events:none; }
-  .bot { background:rgba(0,0,0,0.85); padding:16px; text-align:center; z-index:2; }
-  .modes { display:flex; justify-content:center; gap:18px; font-size:11px; font-weight:700; letter-spacing:1px; color:#8e8e93; margin-bottom:14px; }
-  .modes .active { color:#ffd60a; }
-  .shutter { width:64px; height:64px; border-radius:50%; border:4px solid #fff; background:transparent; padding:4px; cursor:pointer; margin:0 auto; display:block; }
+  video, img, canvas { width:100%; height:100%; object-fit:cover; position:absolute; inset:0; }
+  .grid { position:absolute; inset:0; display:grid; grid-template-columns:1fr 1fr 1fr; grid-template-rows:1fr 1fr 1fr; pointer-events:none; z-index:2; }
+  .grid div { border:1px solid rgba(255,255,255,0.2); }
+  .flash { position:absolute; inset:0; background:#fff; opacity:0; transition:opacity 0.15s; pointer-events:none; z-index:3; }
+  .bot { background:rgba(0,0,0,0.9); padding:14px; text-align:center; z-index:2; }
+  .btns { display:flex; justify-content:center; align-items:center; gap:18px; }
+  .shutter { width:60px; height:60px; border-radius:50%; border:4px solid #fff; background:transparent; padding:4px; cursor:pointer; }
   .shutter span { display:block; width:100%; height:100%; border-radius:50%; background:#fff; }
-  .cap { font-size:11px; color:#d1d1d6; margin-top:8px; }
+  .mini { background:#2c2c2e; color:#fff; border:none; border-radius:14px; padding:8px 12px; font-size:11px; cursor:pointer; }
+  .cap { font-size:11px; color:#ffd60a; margin-top:8px; }
 </style>
 </head>
 <body>
   <div class="top"><span>⚡ AUTO</span><span id="loc">GLAMOUR CAM</span><span>HDR</span></div>
   <div class="view">
     <img id="avi" src="">
+    <video id="vid" autoplay playsinline style="display:none"></video>
+    <canvas id="cvs" style="display:none"></canvas>
     <div class="grid"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div>
-    <div class="focus"></div>
     <div class="flash" id="flash"></div>
   </div>
   <div class="bot">
-    <div class="modes"><span>VIDEO</span><span class="active">PHOTO</span><span>PORTRAIT</span></div>
-    <button class="shutter" onclick="snap()"><span></span></button>
-    <div class="cap" id="cap">Tap shutter or use SL Snapshot (Cmd+Shift+S)</div>
+    <div class="btns">
+      <button class="mini" onclick="startScreen()">🖥️ SL View</button>
+      <button class="shutter" onclick="snap()"><span></span></button>
+      <button class="mini" onclick="retake()">🔄 Retake</button>
+    </div>
+    <div class="cap" id="cap">Tap SL View to frame your avatar, then tap Shutter!</div>
   </div>
 <script>
   const p = new URLSearchParams(location.search);
   const key = p.get('key');
-  if (key) document.getElementById('avi').src = 'https://secondlife.com' + key + '/320x240.jpg';
-  if (p.get('loc')) document.getElementById('loc').innerText = p.get('loc').toUpperCase();
-  if (p.get('snap') === '1') setTimeout(snap, 300);
+  const avi = document.getElementById('avi');
+  const vid = document.getElementById('vid');
+  const cvs = document.getElementById('cvs');
+  if (key) avi.src = 'https://secondlife.com' + key + '/320x240.jpg';
+  if (p.get('loc')) document.getElementById('loc').textContent = p.get('loc').toUpperCase();
+
+  async function startScreen() {
+    try {
+      const stream = await navigator.mediaDevices.getDisplayMedia({ video: true });
+      vid.srcObject = stream;
+      vid.style.display = 'block';
+      avi.style.display = 'none';
+      cvs.style.display = 'none';
+      document.getElementById('cap').textContent = 'Live viewfinder active! Tap Shutter to snap!';
+    } catch (e) {
+      document.getElementById('cap').textContent = 'Use SL Snapshot (Cmd+Shift+S) to capture avatar!';
+    }
+  }
+
   function snap() {
     const f = document.getElementById('flash');
     f.style.opacity = '1';
     setTimeout(() => f.style.opacity = '0', 180);
-    document.getElementById('cap').innerText = '📸 Saved to Camera Roll!';
+    if (vid.style.display === 'block') {
+      cvs.width = vid.videoWidth || 430;
+      cvs.height = vid.videoHeight || 700;
+      cvs.getContext('2d').drawImage(vid, 0, 0, cvs.width, cvs.height);
+      cvs.style.display = 'block';
+      vid.style.display = 'none';
+    }
+    document.getElementById('cap').textContent = '📸 Photo Captured! (Press Cmd+Shift+S in SL to save to Inventory)';
+  }
+
+  function retake() {
+    cvs.style.display = 'none';
+    if (vid.srcObject) vid.style.display = 'block';
+    else avi.style.display = 'block';
+    document.getElementById('cap').textContent = 'Ready to shoot!';
   }
 </script>
 </body>
