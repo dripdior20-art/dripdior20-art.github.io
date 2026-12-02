@@ -8,9 +8,9 @@
   .pic { width:44px; height:44px; border-radius:50%; object-fit:cover; background:#c7c7cc; display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700; font-size:18px; }
   .top b { font-size:14px; color:#111; }
   .top small { color:#888; font-size:11px; }
-  .chat { flex:1; padding:12px; overflow-y:auto; display:flex; flex-direction:column; gap:8px; }
-  .me { align-self:flex-end; background:#007aff; color:#fff; padding:9px 14px; border-radius:18px 18px 4px 18px; max-width:75%; font-size:14px; }
-  .them { align-self:flex-start; background:#e5e5ea; color:#000; padding:9px 14px; border-radius:18px 18px 18px 4px; max-width:75%; font-size:14px; }
+  .chat { flex:1; padding:12px; display:flex; flex-direction:column; gap:10px; }
+  .me { align-self:flex-end; background:#007aff; color:#fff; padding:10px 14px; border-radius:18px 18px 4px 18px; max-width:78%; font-size:15px; }
+  .them { align-self:flex-start; background:#e5e5ea; color:#000; padding:10px 14px; border-radius:18px 18px 18px 4px; max-width:78%; font-size:15px; }
 </style>
 </head>
 <body>
@@ -22,20 +22,27 @@
   </div>
   <div class="chat" id="chat"></div>
 <script>
-  const p = new URLSearchParams(location.search);
+  const p = new URLSearchParams(window.location.search);
   const chat = document.getElementById('chat');
   const who = p.get('to') || 'iMessage';
-  document.getElementById('who').innerText = who;
-  if (who && who !== 'iMessage') document.getElementById('init').innerText = who[0].toUpperCase();
-  if (p.get('pic')) {
+  document.getElementById('who').textContent = who;
+  if (who !== 'iMessage') document.getElementById('init').textContent = who.charAt(0).toUpperCase();
+  const pic = p.get('pic');
+  if (pic) {
     const img = document.getElementById('img');
-    img.src = p.get('pic');
+    img.src = pic;
     img.style.display = 'block';
     document.getElementById('init').style.display = 'none';
   }
-  function add(t, cls) { const d = document.createElement('div'); d.className = cls; d.innerText = t; chat.appendChild(d); }
-  if (p.get('in')) add(p.get('in'), 'them');
-  if (p.get('out')) add(p.get('out'), 'me');
+  function add(text, cls) {
+    if (!text) return;
+    const div = document.createElement('div');
+    div.className = cls;
+    div.textContent = text;
+    chat.appendChild(div);
+  }
+  add(p.get('in'), 'them');
+  add(p.get('out'), 'me');
 </script>
 </body>
 </html>
