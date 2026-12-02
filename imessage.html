@@ -4,31 +4,38 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
   body { margin:0; font-family:-apple-system,sans-serif; background:#fff; display:flex; flex-direction:column; height:100vh; }
-  .top { background:#f6f6f6; border-bottom:1px solid #ddd; padding:12px; text-align:center; font-weight:600; }
-  .top small { display:block; color:#888; font-weight:400; font-size:11px; }
+  .top { background:#f6f6f6; border-bottom:1px solid #ddd; padding:12px; display:flex; flex-direction:column; align-items:center; gap:4px; }
+  .pic { width:44px; height:44px; border-radius:50%; object-fit:cover; background:#c7c7cc; display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700; font-size:18px; }
+  .top b { font-size:14px; color:#111; }
+  .top small { color:#888; font-size:11px; }
   .chat { flex:1; padding:12px; overflow-y:auto; display:flex; flex-direction:column; gap:8px; }
   .me { align-self:flex-end; background:#007aff; color:#fff; padding:9px 14px; border-radius:18px 18px 4px 18px; max-width:75%; font-size:14px; }
   .them { align-self:flex-start; background:#e5e5ea; color:#000; padding:9px 14px; border-radius:18px 18px 18px 4px; max-width:75%; font-size:14px; }
-  .bar { display:flex; gap:8px; padding:10px; border-top:1px solid #ddd; background:#f9f9f9; }
-  input { flex:1; border:1px solid #ccc; border-radius:20px; padding:8px 14px; font-size:14px; outline:none; }
-  button { background:#007aff; color:#fff; border:none; border-radius:50%; width:34px; height:34px; font-weight:bold; cursor:pointer; }
 </style>
 </head>
 <body>
-  <div class="top"><span id="who">iMessage</span><small>Glamour Trap iOS</small></div>
-  <div class="chat" id="chat"></div>
-  <div class="bar">
-    <input id="msg" placeholder="iMessage" onkeydown="if(event.key==='Enter')send()">
-    <button onclick="send()">↑</button>
+  <div class="top">
+    <img id="img" class="pic" style="display:none">
+    <div id="init" class="pic">👤</div>
+    <b id="who">iMessage</b>
+    <small>Glamour Trap iOS</small>
   </div>
+  <div class="chat" id="chat"></div>
 <script>
   const p = new URLSearchParams(location.search);
   const chat = document.getElementById('chat');
-  if (p.get('to')) document.getElementById('who').innerText = p.get('to');
+  const who = p.get('to') || 'iMessage';
+  document.getElementById('who').innerText = who;
+  if (who && who !== 'iMessage') document.getElementById('init').innerText = who[0].toUpperCase();
+  if (p.get('pic')) {
+    const img = document.getElementById('img');
+    img.src = p.get('pic');
+    img.style.display = 'block';
+    document.getElementById('init').style.display = 'none';
+  }
+  function add(t, cls) { const d = document.createElement('div'); d.className = cls; d.innerText = t; chat.appendChild(d); }
   if (p.get('in')) add(p.get('in'), 'them');
   if (p.get('out')) add(p.get('out'), 'me');
-  function add(t, cls) { const d = document.createElement('div'); d.className = cls; d.innerText = t; chat.appendChild(d); chat.scrollTop = chat.scrollHeight; }
-  function send() { const i = document.getElementById('msg'); if (!i.value.trim()) return; add(i.value, 'me'); i.value = ''; }
 </script>
 </body>
 </html>
