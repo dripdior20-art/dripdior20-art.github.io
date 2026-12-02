@@ -4,28 +4,36 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
   * { box-sizing:border-box; margin:0; padding:0; }
-  body { background:#000; color:#fff; font-family:-apple-system,sans-serif; height:100vh; overflow:hidden; position:relative; }
+  body { background:#000; color:#fff; font-family:-apple-system,sans-serif; height:100vh; overflow:hidden; position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; }
   iframe { width:100%; height:100%; border:none; position:absolute; inset:0; z-index:1; }
   .hud { position:absolute; top:14px; left:14px; right:14px; display:flex; justify-content:space-between; align-items:center; z-index:3; pointer-events:none; }
-  .pill { background:rgba(0,0,0,0.65); backdrop-filter:blur(8px); padding:8px 14px; border-radius:20px; font-size:12px; font-weight:600; }
+  .pill { background:rgba(0,0,0,0.65); padding:8px 14px; border-radius:20px; font-size:12px; font-weight:600; }
   .pip { position:absolute; top:60px; right:14px; width:92px; height:132px; border-radius:14px; overflow:hidden; border:2px solid rgba(255,255,255,0.4); background:#1c1c1e; z-index:3; }
   .pip img { width:100%; height:100%; object-fit:cover; }
-  .bar { position:absolute; bottom:18px; left:0; right:0; display:flex; justify-content:center; gap:14px; z-index:3; pointer-events:none; }
-  .badge { background:rgba(48,209,88,0.9); color:#000; padding:8px 16px; border-radius:20px; font-size:12px; font-weight:700; }
+  .card { position:relative; z-index:4; background:rgba(28,28,30,0.92); padding:26px 22px; border-radius:22px; text-align:center; max-width:320px; border:1px solid rgba(255,255,255,0.15); }
+  .btn { display:block; width:100%; background:#30d158; color:#000; font-weight:800; font-size:15px; border:none; border-radius:14px; padding:14px; margin-top:14px; cursor:pointer; text-decoration:none; }
 </style>
 </head>
 <body>
   <iframe id="vdo" allow="camera;microphone;display-capture;autoplay"></iframe>
-  <div class="hud"><div class="pill" id="who">📹 FaceTime</div><div class="pill">HD LIVE</div></div>
+  <div class="hud"><div class="pill" id="who">📹 FaceTime</div><div class="pill">GLAMOUR TRAP</div></div>
   <div class="pip"><img id="me" src=""></div>
-  <div class="bar"><div class="badge" id="stat">Click Open Page in SL to share screen</div></div>
+  <div class="card" id="box" style="display:none">
+    <h3>📹 Glamour Trap FaceTime</h3>
+    <p style="font-size:13px;color:#aeaeb2;margin-top:8px">Tap below to share your Second Life window & mic live with your call:</p>
+    <a class="btn" id="go" href="#">🖥️ Share My SL Screen</a>
+  </div>
 <script>
   const p = new URLSearchParams(location.search);
   const room = p.get('room') || 'GlamourFT';
-  document.getElementById('vdo').src = 'https://vdo.ninja' + encodeURIComponent(room) + '&autostart&cleanoutput';
   if (p.get('who')) document.getElementById('who').textContent = '📹 ' + p.get('who');
   if (p.get('me')) document.getElementById('me').src = 'https://secondlife.com' + p.get('me') + '/320x240.jpg';
-  if (p.get('live') === '1') document.getElementById('stat').textContent = '🟢 FaceTime Connected';
+  if (p.get('host') === '1') {
+    document.getElementById('box').style.display = 'block';
+    document.getElementById('go').href = 'https://vdo.ninja' + encodeURIComponent(room) + '&screenshare&autostart';
+  } else {
+    document.getElementById('vdo').src = 'https://vdo.ninja' + encodeURIComponent(room) + '&autostart&cleanoutput';
+  }
 </script>
 </body>
 </html>
